@@ -1,49 +1,63 @@
-const express = require('express');
-const Bin = require('../models/Bin');
-const router = express.Router();
+const router = require("express").Router();
+const Bin = require("../models/Bin");
 
-// ✅ POST /api/bins
-router.post('/', async (req, res) => {
-  try {
-    const { location, coordinates, fillLevel } = req.body;
-    const bin = new Bin({ location, coordinates, fillLevel });
-    await bin.save();
-    res.status(201).json({ message: 'Bin added successfully', bin });
-  } catch (err) {
-    res.status(500).json({ message: 'Error adding bin', error: err });
-  }
-});
-
-// ✅ GET /api/bins
-router.get('/', async (req, res) => {
+// Get all bins
+router.get("/", async (req, res) => {
   try {
     const bins = await Bin.find();
-    res.status(200).json(bins);
+    res.json(bins);
   } catch (err) {
-    res.status(500).json({ message: 'Error fetching bins', error: err });
+    res.status(500).json({ message: err.message });
   }
 });
 
-// ✅ DELETE /api/bins/:id
-router.delete('/:id', async (req, res) => {
-  console.log("Deleting bin with ID:", req.params.id);
+// Add a new bin
+router.post("/", async (req, res) => {
   try {
-    const binId = req.params.id;
-    await Bin.findByIdAndDelete(binId);
-    res.status(200).json({ message: 'Bin deleted successfully' });
+    const bin = new Bin({
+      location: req.body.location,
+      coordinates: req.body.coordinates,
+      fillLevel: req.body.fillLevel,
+    });
+
+    const newBin = await bin.save();
+    res.status(201).json(newBin);
   } catch (err) {
-    res.status(500).json({ message: 'Error deleting bin', error: err });
+    res.status(400).json({ message: err.message });
   }
 });
 
-// ✅ PUT /api/bins/:id
-router.put('/:id', async (req, res) => {
+// ✅ Update a bin (accept both PUT and PATCH)
+router.put("/:id", async (req, res) => {
   try {
-    const binId = req.params.id;
-    const updatedBin = await Bin.findByIdAndUpdate(binId, req.body, { new: true });
-    res.status(200).json({ message: 'Bin updated successfully', updatedBin });
+    const bin = await Bin.findById(req.params.id);
+    if (!bin) {
+      return res.status(404).json({ message: "Cannot find bin" });
+    }
+
+    if (req.body.location !== undefined) bin.location = req.body.location;
+    if (req.body.coordinates !== undefined) bin.coordinates = req.body.coordinates;
+    if (req.body.fillLevel !== undefined) bin.fillLevel = req.body.fillLevel;
+
+    const updatedBin = await bin.save();
+    res.json(updatedBin);
   } catch (err) {
-    res.status(500).json({ message: 'Error updating bin', error: err });
+    res.status(400).json({ message: err.message });
+  }
+});
+
+// Delete a bin
+router.delete("/:id", async (req, res) => {
+  try {
+    const bin = await Bin.findById(req.params.id);
+    if (!bin) {
+      return res.status(404).json({ message: "Cannot find bin" });
+    }
+
+    await bin.deleteOne();
+    res.json({ message: "Deleted Bin" });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 });
 

@@ -1,25 +1,37 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import EditBinModal from './EditBinModal';
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import EditBinModal from "./EditBinModal";
 
 const BinTable = ({ refreshTrigger, onDelete, onEdit, userType }) => {
   const [bins, setBins] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterLevel, setFilterLevel] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterLevel, setFilterLevel] = useState("");
   const [selectedBin, setSelectedBin] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
-  
+
+  // Helper: get token from localStorage
+  const getAuthHeaders = () => {
+    const token = localStorage.getItem("token");
+    return {
+      headers: { Authorization: `Bearer ${token}` },
+    };
+  };
+
   // 🔁 Fetch bins when refreshTrigger changes
   useEffect(() => {
-    axios.get('http://localhost:5000/api/bins')
-      .then(res => setBins(res.data))
-      .catch(err => console.error("❌ Error fetching bins:", err));
+    axios
+      .get("http://localhost:5000/api/bins", getAuthHeaders())
+      .then((res) => setBins(res.data))
+      .catch((err) => console.error("❌ Error fetching bins:", err));
   }, [refreshTrigger]);
 
   // 🗑️ Handle Delete
   const handleDelete = async (id) => {
     try {
-      await axios.delete(`http://localhost:5000/api/bins/${id}`);
+      await axios.delete(
+        `http://localhost:5000/api/bins/${id}`,
+        getAuthHeaders()
+      );
       if (onDelete) onDelete();
     } catch (error) {
       console.error("❌ Error deleting bin:", error);
@@ -35,7 +47,11 @@ const BinTable = ({ refreshTrigger, onDelete, onEdit, userType }) => {
   // ✅ Handle Update from Modal
   const handleUpdateBin = async (updatedBin) => {
     try {
-      await axios.put(`http://localhost:5000/api/bins/${updatedBin._id}`, updatedBin);
+      await axios.put(
+        `http://localhost:5000/api/bins/${updatedBin._id}`,
+        updatedBin,
+        getAuthHeaders()
+      );
       if (onEdit) onEdit(); // Refresh map/analytics
       setShowEditModal(false); // Close modal
     } catch (error) {
@@ -50,9 +66,10 @@ const BinTable = ({ refreshTrigger, onDelete, onEdit, userType }) => {
   };
 
   // 🔍 Apply search and filter
-  const filteredBins = bins.filter((bin) =>
-    bin.location.toLowerCase().includes(searchTerm.toLowerCase()) &&
-    (filterLevel === '' || bin.fillLevel === filterLevel)
+  const filteredBins = bins.filter(
+    (bin) =>
+      bin.location.toLowerCase().includes(searchTerm.toLowerCase()) &&
+      (filterLevel === "" || bin.fillLevel === filterLevel)
   );
 
   return (
@@ -88,7 +105,7 @@ const BinTable = ({ refreshTrigger, onDelete, onEdit, userType }) => {
             <th className="border p-2">Latitude</th>
             <th className="border p-2">Longitude</th>
             <th className="border p-2">Fill Level</th>
-            {userType === 'admin' && <th className="border p-2">Actions</th>}
+            {userType === "admin" && <th className="border p-2">Actions</th>}
           </tr>
         </thead>
         <tbody>
@@ -98,7 +115,7 @@ const BinTable = ({ refreshTrigger, onDelete, onEdit, userType }) => {
               <td className="border p-2">{bin.coordinates.lat}</td>
               <td className="border p-2">{bin.coordinates.lng}</td>
               <td className="border p-2">{bin.fillLevel}</td>
-              {userType === 'admin' && (
+              {userType === "admin" && (
                 <td className="border p-2 text-center space-x-2">
                   <button
                     onClick={() => handleEditClick(bin)}
@@ -118,7 +135,10 @@ const BinTable = ({ refreshTrigger, onDelete, onEdit, userType }) => {
           ))}
           {filteredBins.length === 0 && (
             <tr>
-              <td colSpan={userType === 'admin' ? "5" : "4"} className="text-center py-4 text-gray-500">
+              <td
+                colSpan={userType === "admin" ? "5" : "4"}
+                className="text-center py-4 text-gray-500"
+              >
                 No bins match your criteria.
               </td>
             </tr>

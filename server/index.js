@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 require('dotenv').config();
 
-const verifyToken = require('./routes/verifyToken');
+const verifyToken = require('./routes/verifyToken'); // ✅ corrected path
 const binRoutes = require('./routes/binRoutes');
 const authRoutes = require('./routes/auth');
 const routeRoutes = require('./routes/route');
@@ -15,13 +15,14 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Public routes
+// Public routes (no token needed)
 app.use('/api/auth', authRoutes);
 
-// Protected routes (must be logged in)
+// Protected routes (token required)
 app.use('/api/bins', verifyToken, binRoutes);
 app.use('/api/route', verifyToken, routeRoutes);
 
+// Default route
 app.get('/', (req, res) => {
   res.send('GreenBin backend is running!');
 });

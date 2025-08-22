@@ -20,7 +20,7 @@ const RouteOptimizer = () => {
   const fetchBins = async () => {
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.get("http://localhost:5000/api/bins", {
+      const res = await axios.get("https://5000-ijk4ix0t9zxfpshjy5yaq-e54c7ca7.manusvm.computer/api/bins", {
         headers: {
           Authorization: `Bearer ${token}`,
         },

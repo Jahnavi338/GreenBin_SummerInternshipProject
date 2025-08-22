@@ -15,9 +15,15 @@ const BinAnalytics = ({ refreshTrigger }) => {
   const [bins, setBins] = useState([]);
 
   useEffect(() => {
-    axios.get('http://localhost:5000/api/bins')
+    const token = localStorage.getItem("token"); // ✅ get token
+
+    axios.get("http://localhost:5000/api/bins", {
+      headers: {
+        Authorization: `Bearer ${token}`, // ✅ attach token
+      },
+    })
       .then((res) => setBins(res.data))
-      .catch((err) => console.error("Error fetching bins for analytics:", err));
+      .catch((err) => console.error("❌ Error fetching bins for analytics:", err));
   }, [refreshTrigger]);
 
   const countByLevel = bins.reduce((acc, bin) => {

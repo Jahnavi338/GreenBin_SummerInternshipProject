@@ -1,18 +1,14 @@
-// middleware/verifyToken.js
 const jwt = require("jsonwebtoken");
 
 module.exports = function (req, res, next) {
-  const token = req.header("Authorization")?.split(" ")[1]; // Expect "Bearer <token>"
-
-  if (!token) {
-    return res.status(401).json({ message: "Access Denied. No token provided." });
-  }
+  const token = req.header("Authorization");
+  if (!token) return res.status(401).send("Access Denied");
 
   try {
-    const verified = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = verified; // store decoded user info
+    const verified = jwt.verify(token.split(" ")[1], process.env.JWT_SECRET); // ✅ Fix here
+    req.user = verified;
     next();
   } catch (err) {
-    res.status(401).json({ message: "Invalid or expired token." });
+    res.status(400).send("Invalid Token");
   }
 };
